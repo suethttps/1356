@@ -1,63 +1,100 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+  const [days, setDays] = useState<number>(0);
+  const [hours, setHours] = useState<number>(0);
+  const [minutes, setMinutes] = useState<number>(0);
+  const [seconds, setSeconds] = useState<number>(0);
+
+  useEffect(() => {
+    const calculateCountdown = () => {
+      // Data inicial: 2 de janeiro de 2026
+      const startDate = new Date(2026, 0, 2); // 0 = janeiro
+      // Data alvo: 2 de janeiro + 1356 dias
+      const targetDate = new Date(startDate.getTime() + 1356 * 24 * 60 * 60 * 1000);
+      
+      const now = new Date();
+      const difference = targetDate.getTime() - now.getTime();
+
+      if (difference > 0) {
+        const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const h = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((difference / (1000 * 60)) % 60);
+        const s = Math.floor((difference / 1000) % 60);
+
+        setDays(d);
+        setHours(h);
+        setMinutes(m);
+        setSeconds(s);
+      } else {
+        setDays(0);
+        setHours(0);
+        setMinutes(0);
+        setSeconds(0);
+      }
+    };
+
+    calculateCountdown();
+    const interval = setInterval(calculateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const TimeUnit = ({ value, label }: { value: number; label: string }) => (
+    <div className="flex flex-col items-center gap-2 sm:gap-4">
+      <div className="relative w-24 h-24 sm:w-32 sm:h-32 flex items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br rounded-2xl blur-xl"></div>
+        <div className="relative bg-gradient-to-br rounded-2xl p-6 sm:p-8 shadow-2xl border border-orange-400/30">
+          <span className="text-4xl sm:text-6xl font-bold text-white tabular-nums">
+            {String(value).padStart(2, "0")}
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+      <span className="text-sm sm:text-lg font-semibold text-zinc-300 uppercase tracking-widest">
+        {label}
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-orange-500/10 to-transparent rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-purple-500/10 to-transparent rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }}></div>
+      </div>
+
+      <main className="relative z-10 flex flex-col items-center justify-center gap-8 sm:gap-12 px-4 py-8">
+        {/* Title */}
+        <div className="text-center mb-4 sm:mb-8">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-white mb-3 sm:mb-4 tracking-tight">
+            1356 Days
+          </h1>
+        </div>
+
+        {/* Countdown */}
+        <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 lg:gap-8">
+          <TimeUnit value={days} label="Dias" />
+          <div className="flex flex-col items-center justify-center gap-1.5 text-slate-600">
+          </div>
+          <TimeUnit value={hours} label="Horas" />
+          <div className="flex flex-col items-center justify-center gap-1.5 text-slate-600">
+          </div>
+          <TimeUnit value={minutes} label="Minutos" />
+          <div className="flex flex-col items-center justify-center gap-1.5 text-slate-600">
+          </div>
+          <TimeUnit value={seconds} label="Segundos" />
+        </div>
+
+        {/* Glow effect */}
+        <div className="mt-8 sm:mt-12 text-center">
+          {/* <div className="inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full border border-orange-500/50 bg-orange-500/5 backdrop-blur-sm">
+            <span className="text-sm sm:text-base text-orange-300 font-semibold uppercase tracking-widest">
+              Contador Regressivo Ativo
+            </span> 
+          </div> */}
         </div>
       </main>
     </div>
